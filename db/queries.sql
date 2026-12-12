@@ -19,6 +19,20 @@ FROM defect
 GROUP BY type
 ORDER BY type;
 
+--Проверка алгоритма 3
+SELECT
+    po.id_order,
+    c.name AS customer_name,
+    po.created_date,
+    po.finish_date,
+    po.status,
+    po.description
+FROM production_order po
+JOIN customer c ON po.id_customer = c.id_customer
+WHERE po.status = 'Зарегистрирован'
+ORDER BY po.id_order DESC
+LIMIT 1;
+
 --Заказы без спецификации
 SELECT po.id_order, po.description
 FROM production_order po
