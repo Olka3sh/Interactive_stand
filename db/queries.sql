@@ -20,18 +20,17 @@ GROUP BY type
 ORDER BY type;
 
 --Проверка алгоритма 3
+INSERT INTO production_order
+    (id_customer, created_date, finish_date, status, total_cost, description)
 SELECT
-    po.id_order,
-    c.name AS customer_name,
-    po.created_date,
-    po.finish_date,
-    po.status,
-    po.description
-FROM production_order po
-JOIN customer c ON po.id_customer = c.id_customer
-WHERE po.status = 'Зарегистрирован'
-ORDER BY po.id_order DESC
-LIMIT 1;
+    2,
+    DATE '2026-10-12',
+    (DATE '2026-10-12' + INTERVAL '16 days')::date,   -- finish_date = created_date + plannedDays
+    'Зарегистрирован',
+    0.00,
+    'Двусторонний выставочный стенд с интерактивной витриной'
+WHERE EXISTS (SELECT 1 FROM customer WHERE id_customer = 2)
+RETURNING id_order, id_customer, created_date, finish_date, status, description;
 
 --Заказы без спецификации
 SELECT po.id_order, po.description
@@ -53,6 +52,6 @@ SELECT
     COUNT(oc.id_component) AS items_count
 FROM production_order po
 JOIN customer c ON po.id_customer = c.id_customer
-LEFT JOIN order_component oc ON po.id_order = oc.id_component
+LEFT JOIN order_component oc ON po.id_order = oc.id_order
 GROUP BY po.id_order, c.name, po.status, po.total_cost
 ORDER BY po.id_order;
