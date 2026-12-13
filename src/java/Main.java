@@ -8,14 +8,13 @@ import java.util.Map;
 public class Main {
     public static void main(String[] args) {
         try {
-            // 1. ЗАГРУЗКА ДАННЫХ ИЗ БД (вместо ручного создания HashMap)
+            // 1. ЗАГРУЗКА ДАННЫХ ИЗ БД
             CustomerDAO customerDAO = new CustomerDAO();
             ComponentDAO componentDAO = new ComponentDAO();
 
             List<Customer> customersList = customerDAO.findAll();
             List<Component> componentsList = componentDAO.findAll();
 
-            // Для удобства оставим Map, как было в КТ3, но заполним его из БД
             Map<Integer, Customer> customers = new java.util.LinkedHashMap<>();
             for (Customer c : customersList) customers.put(c.getIdCustomer(), c);
 
@@ -30,7 +29,6 @@ public class Main {
             order1.addComponent(components.get(104), 10);
             orders.add(order1);
 
-            // 2. ТВОЯ СТАРАЯ БИЗНЕС-ЛОГИКА (ничего не меняем!)
             Order order2 = customers.get(2).registerProductionOrder(
                     orders,
                     "Двусторонний выставочный стенд с интерактивной витриной",
@@ -72,14 +70,28 @@ public class Main {
 
             Map<String, Object> qcStats = qcOperation.analyzeDefectStatistics(10);
             System.out.println("Статистика дефектов: " + qcStats);
+            // T-02: Негативный тест
+            System.out.println("\n=== T-02: Негативный тест (plannedDays = -5) ===");
+            try {
+                customers.get(2).registerProductionOrder(
+                        orders,
+                        "Тестовый заказ",
+                        LocalDate.parse("2026-10-12"), -5
+                );
+                System.out.println("ОШИБКА: исключение не было выброшено");
+            } catch (IllegalArgumentException e) {
+                System.out.println("T-02 пройден: " + e.getMessage());
+            }
 
-            // 3. СОХРАНЕНИЕ РЕЗУЛЬТАТОВ В БД (добавили только это!)
+            // 3. СОХРАНЕНИЕ РЕЗУЛЬТАТОВ В БД
             OrderDAO orderDAO = new OrderDAO();
-            orderDAO.save(order2); // Сохраняем новый заказ в БД
+            int newId = orderDAO.save(order2);
+            order2.setIdOrder(newId);
+            System.out.println("Заказ сохранён в БД с id=" + newId);
 
             ComponentDAO compDao = new ComponentDAO();
             for (Map.Entry<Integer, Integer> entry : stockMap.entrySet()) {
-                compDao.updateStock(entry.getKey(), entry.getValue()); // Обновляем остатки в БД
+                compDao.updateStock(entry.getKey(), entry.getValue());
             }
             System.out.println("Данные успешно сохранены в PostgreSQL!");
 

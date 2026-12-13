@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.Map;
 
 public class Order {
-    private final int idOrder;
+    private int idOrder;
     private final LocalDate createdDate;
     private LocalDate finishDate;
     private String status;
@@ -60,6 +60,7 @@ public class Order {
     }
 
     public int getIdOrder() { return idOrder; }
+    public void setIdOrder(int idOrder) {this.idOrder = idOrder;}
     public LocalDate getCreatedDate() { return createdDate; }
     public LocalDate getFinishDate() { return finishDate; }
     public String getStatus() { return status; }
