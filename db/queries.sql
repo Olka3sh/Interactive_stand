@@ -20,17 +20,19 @@ GROUP BY type
 ORDER BY type;
 
 --Проверка алгоритма 3
+BEGIN;
 INSERT INTO production_order
-    (id_customer, created_date, finish_date, status, total_cost, description)
+(id_customer, created_date, finish_date, status, total_cost, description)
 SELECT
     2,
     DATE '2026-10-12',
-    (DATE '2026-10-12' + INTERVAL '16 days')::date,   -- finish_date = created_date + plannedDays
+    (DATE '2026-10-12' + INTERVAL '16 days')::date,
     'Зарегистрирован',
     0.00,
     'Двусторонний выставочный стенд с интерактивной витриной'
 WHERE EXISTS (SELECT 1 FROM customer WHERE id_customer = 2)
 RETURNING id_order, id_customer, created_date, finish_date, status, description;
+ROLLBACK;
 
 --Заказы без спецификации
 SELECT po.id_order, po.description
